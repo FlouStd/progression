@@ -8,7 +8,7 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => {
     const cache = await caches.open(C);
     try {
-      const r = await fetch(e.request);
+      const r = await (u.origin === location.origin ? fetch(e.request, { cache: 'no-cache' }) : fetch(e.request));
       if (r.ok || r.type === 'opaque') cache.put(e.request, r.clone());
       return r;
     } catch (err) {

@@ -210,7 +210,7 @@ function draw(from) {
   if (timer && !from) { again = true; return; }
   stop();
   const l = cur();
-  $('axes').replaceChildren(...data.map((x) => el('button', x.title.replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').trim() || x.title, x === l ? 'on' : 'g', () => {
+  $('axes').replaceChildren(...data.map((x) => el('button', (x.title.replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').trim() || x.title) + (x.open.length ? ' ' + x.open.length : ''), x === l ? 'on' : 'g', () => {
     stop(); naming(false); axis = x.id; sel = null; try { localStorage.setItem('axis', axis); } catch (e) {} draw();
   })));
   $('nav').replaceChildren(...[['m', 'Progression'], ['l', 'Carnet'], ['b', 'Bilan']].map(([k, t]) => el('button', t, k === view ? 'on' : 'g', () => { stop(); view = k; draw(); scrollTo(0, 0); })));
@@ -341,7 +341,9 @@ const refresh = () => {
   const id = data.length && cur().id, was = id && cur().steps;
   call('getData', [], () => { const l = good.find((x) => x.id === axis) || good[0]; return was && l && l.id === id ? was : undefined; });
 };
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - fresh > 6e4) refresh(); });
+// Au retour dans l'appli, puis chaque minute tant qu'elle est ouverte.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - fresh > 3e3) refresh(); });
+setInterval(() => { if (!document.hidden && !timer && Date.now() - fresh > 55e3) refresh(); }, 1e4);
 if (key) { draw(); refresh(); } else lock('');
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 }
